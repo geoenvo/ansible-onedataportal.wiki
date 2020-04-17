@@ -16,69 +16,71 @@
 * Create NGINX virtualhost / server block for Oskari (adjust any reference to oskaridomain.tld and www.oskaridomain.tld to the real domain!)
   ```
   sudo nano /etc/nginx/sites-available/oskari
-        upstream oskariserver {
-            server 127.0.0.1:8080;
-        }
-        
-        upstream geoserver {
-            server 127.0.0.1:8082;
-        }
+  ```
+  ```
+  upstream oskariserver {
+      server 127.0.0.1:8080;
+  }
+  
+  upstream geoserver {
+      server 127.0.0.1:8082;
+  }
+  
+  server {
+      listen 443 ssl;
+      listen [::]:443 ssl;
+      server_name oskaridomain.tld www.oskaridomain.tld;
 
-        server {
-            listen 80;
-            listen [::]:80;
-            server_name oskaridomain.tld www.oskaridomain.tld;
+      client_max_body_size 0;
 
-            client_max_body_size 0;
+      gzip  on;
+      gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript;
+      gzip_proxied any;
+      #gzip_http_version 1.1;
+      #gzip_vary on;
+      #gzip_comp_level 6;
+      #gzip_types text/plain text/html text/css application/json application/javascript application/x-javascript text/javascript text/xml application/xml application/rss+xml application/atom+xml application/rdf+xml;
+      #gzip_buffers 16 8k;
+      #gzip_disable “MSIE [1-6].(?!.*SV1)”;
 
-            gzip  on;
-            gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript;
-            gzip_proxied any;
-            #gzip_http_version 1.1;
-            #gzip_vary on;
-            #gzip_comp_level 6;
-            #gzip_types text/plain text/html text/css application/json application/javascript application/x-javascript text/javascript text/xml application/xml application/rss+xml application/atom+xml application/rdf+xml;
-            #gzip_buffers 16 8k;
-            #gzip_disable “MSIE [1-6].(?!.*SV1)”;
+      access_log /var/log/nginx/oskari.access.log;
+      error_log /var/log/nginx/oskari.error.log;
 
-            access_log /var/log/nginx/oskari.access.log;
-            error_log /var/log/nginx/oskari.error.log;
-
-            # Oskari-server Jetty location
-            location / {
-                proxy_pass http://oskariserver;
-                proxy_set_header X-Real-IP $remote_addr;
-                proxy_set_header X-Forwarded-Host $host;
-                proxy_set_header X-Forwarded-Server $host;
-                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                proxy_set_header X-Forwarded-Proto $scheme;
-                proxy_set_header X-Forwarded-Port $server_port;
-                proxy_set_header Host $http_host;
-                proxy_cookie_path / "/; secure; HttpOnly; SameSite=lax";
-            }
+      # Oskari-server Jetty location
+      location / {
+          proxy_pass http://oskariserver;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-Host $host;
+          proxy_set_header X-Forwarded-Server $host;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_set_header X-Forwarded-Port $server_port;
+          proxy_set_header Host $http_host;
+          proxy_cookie_path / "/; secure; HttpOnly; SameSite=lax";
+      }
             
-            location ^~ /geoserver {
-                # Restrict connections to single ip - EDIT IP FOR YOU ENVIRONMENT
-                ##allow 1.2.3.4/32; deny all;
+      location ^~ /geoserver {
+          # Restrict connections to single ip - EDIT IP FOR YOU ENVIRONMENT
+          #allow 1.2.3.4/32; deny all;
 
-                proxy_pass http://geoserver;
-                proxy_set_header X-Real-IP $remote_addr;
-                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                proxy_set_header Host $http_host;
-            }
+          proxy_pass http://geoserver;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header Host $http_host;
+      }
 
-            # SSL maplayer tile proxying (optional, required for https tiles from services without https-support)
-            # requires DNS resolver configured in ../nginx.conf -> resolver a.b.c.d;
-            location ^~ /tiles/ {
-                # Restrict accesss to requests with current domain as referer - EDIT THE DOMAIN
-                if ($http_referer !~ "(https://oskaridomain.tld/)|(https://www.oskaridomain.tld/)"){
-                  return 403;
-                }
+      # SSL maplayer tile proxying (optional, required for https tiles from services without https-support)
+      # requires DNS resolver configured in ../nginx.conf -> resolver a.b.c.d;
+      location ^~ /tiles/ {
+          # Restrict accesss to requests with current domain as referer - EDIT THE DOMAIN
+          if ($http_referer !~ "(https://oskaridomain.tld/)|(https://www.oskaridomain.tld/)"){
+            return 403;
+          }
 
-                rewrite ^/tiles/(.*)$ $1 break;
-                proxy_pass http://$1$is_args$args;
-            }
-        }
+          rewrite ^/tiles/(.*)$ $1 break;
+          proxy_pass http://$1$is_args$args;
+      }
+  }
   ```
 * Enable the NGINX server block for Oskari
   ```
@@ -89,7 +91,6 @@
   sudo nginx -t
   sudo systemctl reload nginx
   ```
-* Oskari should now be accessible at http://oskaridomain.tld and http://www.oskaridomain.tld
 * Generate the SSL certificates and update Oskari server block with https settings
   ```
   sudo certbot --nginx -d oskaridomain.tld -d www.oskaridomain.tld
@@ -106,14 +107,16 @@
 * Modify SSL settings in Oskari's NGINX server block
   ```
   sudo nano /etc/nginx/sites-available/oskari
-        # add comment to extra SSL settings on line: include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
-        # replace the extra SSL settings above with below
-        ssl_session_cache shared:SSL:10m;
-        ssl_session_timeout 10m;
-        ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
-        ssl_ciphers HIGH:!aNULL:!MD5;
-        add_header Strict-Transport-Security "max-age=31536000; includeSubdomains";
-        server_tokens off;
+  ```
+  ```
+  # add comment to extra SSL settings on line: include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+  # replace the extra SSL settings above with below
+  ssl_session_cache shared:SSL:10m;
+  ssl_session_timeout 10m;
+  ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+  ssl_ciphers HIGH:!aNULL:!MD5;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubdomains";
+  server_tokens off;
   ```
 * Check for errors in NGINX configuration files and reload the service
   ```
