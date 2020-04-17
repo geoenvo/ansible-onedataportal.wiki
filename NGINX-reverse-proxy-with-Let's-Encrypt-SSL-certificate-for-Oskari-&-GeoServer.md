@@ -126,6 +126,7 @@
   ```
 * Test by accessing http://www.oskaridomain.tld => should be redirected to => https://www.oskaridomain.tld
 * test SSL configuration security at https://www.ssllabs.com/ssltest/analyze.html?d=www.oskaridomain.tld&latest
+* Done!
 
 ## References
 * Oskari NGINX settings
