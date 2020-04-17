@@ -9,8 +9,9 @@
 * Create 2 DNS A records for domain oskaridomain.tld and www.oskaridomain.tld pointing to the server's IP address
 * Install Let's Encrypt Certbot
   ```
-  sudo add-apt-repository -y ppa:certbot/certbot
   sudo apt update
+  sudo apt install -y software-properties-common
+  sudo add-apt-repository --yes --update ppa:certbot/certbot
   sudo apt install -y python-certbot-nginx
   ```
 * Create NGINX virtualhost / server block for Oskari (adjust any reference to oskaridomain.tld and www.oskaridomain.tld to the real domain!)
