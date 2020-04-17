@@ -1,6 +1,6 @@
 ## Objective
 * Make Oskari accessible at https://oskaridomain.tld and https://www.oskaridomain.tld
-* Make GeoServer https://oskaridomain.tld/geoserver/web and https://www.oskaridomain.tld/geoserver/web
+* Make GeoServer accessible at https://oskaridomain.tld/geoserver/web and https://www.oskaridomain.tld/geoserver/web
 
 ## Requirements
 * Oskari and NGINX installed and configured on Ubuntu Server 18.04
