@@ -14,7 +14,7 @@
   sudo add-apt-repository --yes --update ppa:certbot/certbot
   sudo apt install -y python-certbot-nginx
   ```
-* Create NGINX virtualhost / server block for Oskari (adjust any reference to oskaridomain.tld and www.oskaridomain.tld to the real domain!)
+* Create NGINX virtualhost / server block for Oskari (adjust any reference to www.oskaridomain.tld to the real domain!)
   ```
   sudo nano /etc/nginx/sites-available/oskari
   ```
@@ -126,6 +126,8 @@
   ```
   # add comment to extra SSL settings on line: include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
   # replace the extra SSL settings above with below
+  ssl_certificate /etc/letsencrypt/live/www.oskaridomain.tld/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/www.oskaridomain.tld/privkey.pem;
   ssl_session_cache shared:SSL:10m;
   ssl_session_timeout 10m;
   ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
