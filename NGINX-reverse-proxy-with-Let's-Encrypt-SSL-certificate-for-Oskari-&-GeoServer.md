@@ -30,10 +30,15 @@
   server {
     listen 80;
     listen [::]:80;
-    listen 443 ssl;
-    listen [::]:443 ssl;
     server_name oskaridomain.tld;
     return 301 https://www.$server_name$request_uri;
+  }
+  
+  server {
+    listen 80;
+    listen [::]:80;
+    server_name www.oskaridomain.tld;
+    return 301 https://$server_name$request_uri;
   }
   
   server {
