@@ -1,6 +1,6 @@
 ## Objective
-* Make Oskari accessible at https://oskaridomain.tld and https://www.oskaridomain.tld
-* Make GeoServer accessible at https://oskaridomain.tld/geoserver/web and https://www.oskaridomain.tld/geoserver/web
+* Make Oskari accessible at https://www.oskaridomain.tld
+* Make GeoServer accessible at https://www.oskaridomain.tld/geoserver/web
 
 ## Requirements
 * Oskari and NGINX installed and configured on Ubuntu Server 18.04
@@ -28,9 +28,18 @@
   }
   
   server {
+    listen 80;
+    listen [::]:80;
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name oskaridomain.tld;
+    return 301 https://www.$server_name$request_uri;
+  }
+  
+  server {
       listen 443 ssl;
       listen [::]:443 ssl;
-      server_name oskaridomain.tld www.oskaridomain.tld;
+      server_name www.oskaridomain.tld;
 
       client_max_body_size 0;
 
@@ -74,7 +83,7 @@
       # requires DNS resolver configured in ../nginx.conf -> resolver a.b.c.d;
       location ^~ /tiles/ {
           # Restrict accesss to requests with current domain as referer - EDIT THE DOMAIN
-          if ($http_referer !~ "(https://oskaridomain.tld/)|(https://www.oskaridomain.tld/)"){
+          if ($http_referer !~ "https://www.oskaridomain.tld/"){
             return 403;
           }
 
@@ -94,7 +103,7 @@
   ```
 * Generate the SSL certificates and update Oskari server block with https settings
   ```
-  sudo certbot --nginx -d oskaridomain.tld -d www.oskaridomain.tld
+  sudo certbot --nginx -d www.oskaridomain.tld
       choose to redirect http traffic to https
   ```
 * Test certificate renewal
@@ -124,7 +133,7 @@
   sudo nginx -t
   sudo systemctl reload nginx
   ```
-* Test by accessing http://www.oskaridomain.tld => should be redirected to => https://www.oskaridomain.tld
+* Test by accessing http://oskaridomain.tld => should be redirected to => https://www.oskaridomain.tld
 * test SSL configuration security at https://www.ssllabs.com/ssltest/analyze.html?d=www.oskaridomain.tld&latest
 * Done!
 
