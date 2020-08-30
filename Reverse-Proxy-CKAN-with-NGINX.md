@@ -1,11 +1,11 @@
 ```
-# set up ssl certificate from let's encrypt for www.myckan.site domain
+# set up ssl certificate from let's encrypt for myckan.site domain
 # install the certbot from the official repository
 sudo add-apt-repository -y ppa:certbot/certbot
 sudo apt install -y python-certbot-nginx
 
 # run the certbot to sign the ssl certificate
-sudo certbot certonly --nginx -d www.myckan.site
+sudo certbot certonly --nginx -d myckan.site
   enter your email address
   agree
   no
@@ -53,9 +53,9 @@ add_header X-XSS-Protection "1; mode=block";
 # IMPORTANT! make sure to adjust all the domain names and
 # the ssl certificate path in the virtual host config file
 # nginx will reverse proxy ckan running at http://the.server.ip.address:8090 to
-# http://www.myckan.site
+# http://myckan.site
 # also pycsw running at http://the.server.ip.address:8000 to
-# http://www.myckan.site/csw
+# http://myckan.site/csw
 sudo nano /etc/nginx/sites-available/ckan
 
 ###############################################################################
@@ -75,7 +75,7 @@ upstream pycsw {
 #server {
 #    listen 80;
 #    listen [::]:80;
-#    server_name www.myckan.site;
+#    server_name myckan.site;
 #    return 301 https://$host$request_uri;
 #}
 
@@ -84,11 +84,11 @@ server {
     #listen 443 ssl;
     #listen [::]:443 ssl;
     
-    server_name www.myckan.site;
+    server_name myckan.site;
     
     # uncomment 3 lines below for https
-    #ssl_certificate     /etc/letsencrypt/live/www.myckan.site/fullchain.pem;
-    #ssl_certificate_key /etc/letsencrypt/live/www.myckan.site/privkey.pem;
+    #ssl_certificate     /etc/letsencrypt/live/myckan.site/fullchain.pem;
+    #ssl_certificate_key /etc/letsencrypt/live/myckan.site/privkey.pem;
     #ssl on;
     
     # hardened nginx ssl settings
@@ -129,19 +129,19 @@ sudo systemctl reload nginx
 # IMPORTANT! update the ckan site_url setting with the new domain name (http or https)
 sudo nano /etc/ckan/ckan/production.ini
     #ckan.site_url = http://the.server.ip.address
-    #ckan.site_url = https://www.myckan.site
-    ckan.site_url = http://www.myckan.site
+    #ckan.site_url = https://myckan.site
+    ckan.site_url = http://myckan.site
 
 # update the pycsw url (http or https)
 sudo nano /etc/ckan/ckan/pycsw.cfg
     #url=http://the.server.ip.address:8000
-    #url=https://www.myckan.site/csw
-    url=http://www.myckan.site/csw
+    #url=https://myckan.site/csw
+    url=http://myckan.site/csw
 
 # reload ckan settings
 sudo systemctl reload apache2
 
-# test accessing ckan at http://www.myckan.site
-# test pycsw capabilities at http://www.myckan.site/csw?service=CSW&version=2.0.2&request=GetCapabilities
+# test accessing ckan at http://myckan.site
+# test pycsw capabilities at http://myckan.site/csw?service=CSW&version=2.0.2&request=GetCapabilities
 
 ```
