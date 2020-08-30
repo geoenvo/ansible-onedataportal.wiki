@@ -1,3 +1,4 @@
+```
 # install the certbot from the official repository
 sudo add-apt-repository -y ppa:certbot/certbot
 sudo apt install -y python-certbot-nginx
@@ -149,3 +150,5 @@ sudo systemctl stop jetty && sudo systemctl start jetty
 # test accessing oskari at http://geo.myckan.site
 # test accessing geoserver admin at http://geo.myckan.site/geoserver
 # edit geoserver proxy base url in geoserver admin global setting to http://geo.myckan.site/geoserver/
+
+```
